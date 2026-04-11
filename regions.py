@@ -1,6 +1,7 @@
 import numpy as np
 import cv2
 import pickle
+from drawregions import drawregions
 with open('values.pkl','rb') as f:
     data=pickle.load(f)
 def merge_regions(patch_list, distance_threshold=50):
@@ -47,18 +48,5 @@ def merge_regions(patch_list, distance_threshold=50):
     return regions
 
 
-regions = merge_regions([p for p in data[0] if p['noise_score'] > data[2] or p['cnn_score']>0.1], distance_threshold=50)
-
-for region in regions:
-    x, y, w, h = region['bbox']
-    cv2.rectangle(data[1], (x, y), (x+w, y+h), (0, 255, 255), 3)  # yellow for merged regions
-    text = f"CNN:{region['cnn_score']:.2f} Noise:{region['noise_score']:.2f}"
-    
-    text_x = x
-    text_y = max(0, y - 5)  # 
-
-    cv2.putText(data[1], text, (text_x, text_y), 
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 1)  
-
-cv2.waitKey(0)
-cv2.destroyAllWindows()
+regions = merge_regions([p for p in data['patch_list'] if p['noise_score'] > data['diff_threshold'] or p['cnn_score']>0.1], distance_threshold=50)
+drawregions(data['output'],regions)
